@@ -1,0 +1,13 @@
+services:
+  leadflow:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - state:/app/state # leads + LangGraph checkpoints: paused approvals survive restarts
+      - ./data:/app/data:ro # edit the ICP rules and offer without rebuilding
+    restart: unless-stopped
+
+volumes:
+  state:
