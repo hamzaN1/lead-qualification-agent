@@ -1,0 +1,12 @@
+[
+  {"name": "Gulf Star Trading LLC", "domains": ["gulfstar-trading.ae"], "industry": "Wholesale trading", "emirate": "Dubai", "employees": 320, "facilities": "Two warehouses in Al Quoz and Jebel Ali"},
+  {"name": "Blue Dhow Logistics LLC", "domains": ["bluedhow.ae"], "industry": "Logistics", "emirate": "Dubai", "employees": 540, "facilities": "Cold-storage warehouse in JAFZA"},
+  {"name": "Emirates Fine Foods Factory", "domains": ["eff-foods.ae"], "industry": "Food manufacturing", "emirate": "Sharjah", "employees": 410, "facilities": "Factory in Sharjah Industrial Area 13"},
+  {"name": "Crescent International School", "domains": ["crescent-school.ae"], "industry": "Education", "emirate": "Dubai", "employees": 180, "facilities": "Campus in Al Barsha"},
+  {"name": "Al Marjan Hotels", "domains": ["almarjanhotels.com"], "industry": "Hospitality", "emirate": "Ras Al Khaimah", "employees": 900, "facilities": "Two beach resorts"},
+  {"name": "Nakheel Heights Owners Association", "domains": ["nakheelheights-oa.ae"], "industry": "Property management", "emirate": "Dubai", "employees": 25, "facilities": "Three residential towers in JVC"},
+  {"name": "Desert Rose Plastics", "domains": ["desertroseplastics.com"], "industry": "Plastics manufacturing", "emirate": "Ajman", "employees": 150, "facilities": "Injection moulding plant"},
+  {"name": "Harbor View Properties LLC", "domains": ["harborview.ae"], "industry": "Real estate", "emirate": "Abu Dhabi", "employees": 60, "facilities": "Office building on Reem Island"},
+  {"name": "Oasis Facility Cleaning", "domains": ["oasisfm.ae"], "industry": "Facility management", "emirate": "Dubai", "employees": 700, "facilities": "Offices in Muhaisnah"},
+  {"name": "Saffron Kitchen Restaurant", "domains": ["saffronkitchen.ae"], "industry": "Restaurants", "emirate": "Dubai", "employees": 40, "facilities": "Restaurant in a leased mall unit"}
+]

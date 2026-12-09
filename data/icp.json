@@ -1,0 +1,15 @@
+{
+  "_comment": "Ideal customer profile and scoring rules. Points per factor; tiers by total. Edit without touching code.",
+  "served_emirates": ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Umm Al Quwain", "Fujairah"],
+  "disqualify_property_types": ["residential_villa"],
+  "factors": {
+    "monthly_bill_aed": {"label": "Monthly electricity bill", "bands": [[50000, 30], [20000, 22], [8000, 12], [0, 0]], "unknown": 6},
+    "roof_area_sqm": {"label": "Roof area", "bands": [[2000, 20], [800, 14], [300, 6], [0, 0]], "unknown": 5},
+    "property_type": {"label": "Building type", "points": {"warehouse": 15, "factory": 15, "school": 13, "hotel": 13, "residential_building": 9, "office": 8, "retail": 8, "other": 3}, "unknown": 4},
+    "ownership": {"label": "Owns the building", "points": {"owner": 10, "tenant": 0}, "unknown": 4},
+    "timeline": {"label": "Timeline", "points": {"now": 15, "this_quarter": 12, "this_year": 8, "exploring": 3}, "unknown": 4},
+    "decision_role": {"label": "Decision role", "points": {"decision_maker": 10, "influencer": 6, "no_authority": 0}, "unknown": 3},
+    "company": {"label": "Company", "known_large": 5, "known": 2, "free_email": -5}
+  },
+  "tiers": {"hot": 70, "warm": 45}
+}
