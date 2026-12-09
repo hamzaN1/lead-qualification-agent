@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}All leads{% endblock %}
+{% block style %}
+  .filters { display: flex; gap: 4px; margin: 18px 0 14px; flex-wrap: wrap; }
+  .filters a { text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 8px; color: var(--soft); }
+  .filters a[aria-current=page] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th { text-align: left; font-size: 13px; color: var(--soft); font-weight: 600; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 16px; border-top: 1px solid #f0eef3; vertical-align: top; }
+  tbody tr { cursor: pointer; } tbody tr:hover { background: #faf9fc; }
+  td .sub { display: block; font-size: 13px; color: var(--soft); }
+  td.score { font-weight: 700; font-variant-numeric: tabular-nums; }
+{% endblock %}
+{% block content %}
+<h1>All leads</h1>
+{% set names = {'awaiting_approval': 'To approve', 'sent': 'Sent', 'nurture': 'Nurture', 'disqualified': 'Not a fit', 'rejected': 'Not sent', 'failed': 'Failed', 'processing': 'Processing'} %}
+<nav class="filters">
+  <a href="/desk/all" {% if not stage %}aria-current="page"{% endif %}>All</a>
+  {% for key, label in names.items() %}{% if counts.get(key) %}<a href="/desk/all?stage={{ key }}" {% if stage == key %}aria-current="page"{% endif %}>{{ label }} {{ counts[key] }}</a>{% endif %}{% endfor %}
+</nav>
+<table>
+  <thead><tr><th>Lead</th><th>Score</th><th>Tier</th><th>Status</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr onclick="location.href='/desk/leads/{{ r.id }}'">
+      <td><a href="/desk/leads/{{ r.id }}" style="text-decoration: none; font-weight: 600">{{ r.name }}</a><span class="sub">{{ r.company or r.email }}</span></td>
+      <td class="score">{{ r.score if r.score is not none else '' }}</td>
+      <td>{% if r.tier %}<span class="tier {{ r.tier }}">{{ r.tier | capitalize if r.tier != 'disqualified' else 'Not a fit' }}</span>{% endif %}</td>
+      <td>{{ names.get(r.stage, r.stage) }}{% if r.stage == 'sent' and r.follow_up_at %}<span class="sub">Follow up {{ r.follow_up_at.day ~ r.follow_up_at.strftime(' %b') }}</span>{% endif %}</td>
+      <td class="soft">{{ r.source.replace('_', ' ') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="soft" style="text-align: center; padding: 40px">No leads yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

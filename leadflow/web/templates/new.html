@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add a lead{% endblock %}
+{% block style %}
+  form { max-width: 640px; display: grid; gap: 14px; margin-top: 18px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 500; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+<h1>Add a lead</h1>
+<p class="soft" style="max-width: 62ch">For enquiries that arrive by phone or email. The agent scores it and, if it's a fit, drafts a reply for you to approve. Website forms post to <code>/webhooks/lead</code> instead.</p>
+<form method="post" action="/desk/new">
+  <div class="pair">
+    <label>Name<input name="name" required></label>
+    <label>Email<input name="email" type="email" required></label>
+  </div>
+  <div class="pair">
+    <label>Company<input name="company"></label>
+    <label>Job title<input name="job_title"></label>
+  </div>
+  <label>What they said<textarea name="message" rows="6" required dir="auto" placeholder="We own a 5,000 sqm warehouse in Jebel Ali and our DEWA bill is about AED 70k a month..."></textarea></label>
+  <div><button class="primary">Qualify this lead</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block style %}
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 22px; }
+  .head .who { color: var(--soft); margin-top: 2px; }
+  .stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--soft); }
+  .stepper a { text-decoration: none; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  .stepper .off { opacity: .35; pointer-events: none; }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .card + .card { margin-top: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; }
+
+  /* score */
+  .score-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .score-top .n { font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .score-top .tier { font-size: 14px; }
+  .scale { position: relative; height: 34px; margin-bottom: 18px; }
+  .scale .track { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+  .scale .z { height: 100%; }
+  .scale .cold { background: #dcd9e3; } .scale .warm { background: #a9dccf; } .scale .hot { background: #f2c470; }
+  .scale .marker { position: absolute; top: -5px; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); transform: translateX(-2px); }
+  .scale .labels { position: absolute; top: 14px; left: 0; right: 0; font-size: 12px; color: var(--soft); }
+  .scale .labels span { position: absolute; }
+  .factor { display: grid; grid-template-columns: 1fr 70px 38px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid #f0eef3; font-size: 14px; }
+  .factor .what b { font-weight: 500; display: block; }
+  .factor .what span { color: var(--soft); font-size: 13px; }
+  .factor .bar { height: 6px; background: #efedf3; border-radius: 3px; overflow: hidden; }
+  .factor .bar i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+  .factor .bar i.neg { background: var(--dq); }
+  .factor .pts { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .why { background: var(--dq-tint); color: var(--dq); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+
+  .quote { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); white-space: pre-wrap; color: #3a3546; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 0; }
+  .facts dt { color: var(--soft); } .facts dd { margin: 0; }
+
+  /* reply */
+  .compose label { display: block; font-size: 13px; color: var(--soft); font-weight: 500; margin-bottom: 4px; }
+  .compose .to { font-size: 14px; margin-bottom: 12px; }
+  .compose textarea { min-height: 460px; line-height: 1.6; resize: vertical; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin: 6px 0 14px; }
+  .meta .over { color: var(--dq); font-weight: 600; }
+  .checks { list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; }
+  .checks li { display: flex; gap: 8px; padding: 3px 0; }
+  .checks li::before { content: "✓"; color: var(--warm); font-weight: 700; }
+  .checks li.bad::before { content: "!"; color: var(--dq); }
+  .checks li.bad { color: var(--dq); }
+  .note { font-size: 13px; color: var(--soft); margin: -6px 0 14px; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .actions select { width: auto; font-size: 14px; padding: 8px 10px; }
+  .done { border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; font-size: 14.5px; }
+  .done.sent { background: var(--warm-tint); color: #0b5a4e; }
+  .done.other { background: var(--cold-tint); color: #4a4556; }
+  .alert { background: var(--dq-tint); color: var(--dq); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <h1>{{ r.name }}</h1>
+    <div class="who">{{ lead.job_title or 'Role not given' }}{% if r.company %} at {{ r.company }}{% endif %}, via {{ lead.source.replace('_', ' ') }}</div>
+  </div>
+  {% if pos is not none %}
+  <div class="stepper">
+    <a href="/desk/leads/{{ prev_id }}" class="{{ 'off' if not prev_id }}" aria-label="Previous lead">Previous</a>
+    <span>{{ pos + 1 }} of {{ waiting | length }} to approve</span>
+    <a href="/desk/leads/{{ next_id }}" class="{{ 'off' if not next_id }}" aria-label="Next lead">Next</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+{% if r.error %}<div class="alert">The agent stopped on this lead: {{ r.error }}</div>{% endif %}
+
+<div class="grid">
+  <div>
+    {% if q %}
+    <section class="card" aria-label="Score">
+      <div class="score-top"><span class="n">{{ q.score }}</span><span class="tier {{ q.tier }}">{{ q.tier | capitalize if q.tier != 'disqualified' else 'Not a fit' }}</span></div>
+      {% if q.reasons %}{% for reason in q.reasons %}<div class="why">{{ reason }}</div>{% endfor %}{% endif %}
+      {% set top = 100 %}
+      <div class="scale" role="img" aria-label="Score {{ q.score }} on a scale where warm starts at {{ tiers.warm }} and hot at {{ tiers.hot }}">
+        <div class="track">
+          <span class="z cold" style="width: {{ tiers.warm }}%"></span>
+          <span class="z warm" style="width: {{ tiers.hot - tiers.warm }}%"></span>
+          <span class="z hot" style="width: {{ top - tiers.hot }}%"></span>
+        </div>
+        <span class="marker" style="left: {{ [[q.score, 0] | max, top] | min }}%"></span>
+        <div class="labels"><span style="left: 0">Cold</span><span style="left: {{ tiers.warm }}%">Warm {{ tiers.warm }}</span><span style="left: {{ tiers.hot }}%">Hot {{ tiers.hot }}</span></div>
+      </div>
+      {% for line in q.lines %}
+      <div class="factor">
+        <div class="what"><b>{{ line.factor }}</b><span>{{ line.value }}</span></div>
+        <div class="bar"><i class="{{ 'neg' if line.points < 0 }}" style="width: {{ ((line.points | abs) / 30 * 100) | round }}%"></i></div>
+        <div class="pts">{{ '%+d' % line.points if line.points else '0' }}</div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>Their message</h2>
+      <p class="quote" dir="auto">{{ lead.message }}</p>
+      {% if sig and sig.questions %}<p class="soft" style="margin: 12px 0 0; font-size: 14px">Questions to answer: {{ sig.questions | join(' ') }}</p>{% endif %}
+    </section>
+
+    {% if enr and enr.company_match %}
+    <section class="card">
+      <h2>{{ enr.company_match }}</h2>
+      <dl class="facts">
+        <dt>Industry</dt><dd>{{ enr.industry }}</dd>
+        <dt>Staff</dt><dd>{{ enr.employees }}</dd>
+        <dt>Sites</dt><dd>{{ enr.facilities }}</dd>
+      </dl>
+    </section>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if r.stage == 'awaiting_approval' %}
+    <form class="card compose" method="post" action="/desk/leads/{{ r.id }}/decision">
+      <h2>Reply</h2>
+      <div class="to"><span class="soft">To</span> {{ r.name }} &lt;{{ r.email }}&gt;</div>
+      <label for="subject">Subject</label>
+      <input id="subject" name="subject" value="{{ draft.subject }}" required style="margin-bottom: 12px">
+      <label for="body">Message</label>
+      <textarea id="body" name="body" required>{{ draft.body }}</textarea>
+      <div class="meta"><span id="words"></span><span>Sent from {{ 'your outbox' }}</span></div>
+      <ul class="checks">
+        {% for p in problems %}<li class="bad">{{ p }}</li>{% endfor %}
+        {% if not problems %}<li>Every price and percentage is one we publish</li><li>Greets {{ r.name.split(' ')[0] }} and names their company</li><li>Includes the booking link{{ ' and proposed times' if r.tier == 'hot' }}</li>{% endif %}
+      </ul>
+      {% if r.rewrites %}<p class="note">The agent rewrote this draft {{ 'once' if r.rewrites == 1 else r.rewrites ~ ' times' }} after the checks flagged problems.</p>{% endif %}
+      <div class="actions">
+        <button class="primary" name="action" value="approve">Send email</button>
+        <select name="reason" aria-label="Reason for not sending">
+          <option>Already in touch with them</option>
+          <option>Not a real enquiry</option>
+          <option>Will call instead</option>
+        </select>
+        <button name="action" value="reject" formnovalidate>Don't send</button>
+      </div>
+    </form>
+    {% else %}
+      {% if r.stage == 'sent' %}
+        <div class="done sent">Sent{{ ' with your edits' if r.edited_by_human }}. Follow up on {{ r.follow_up_at.strftime('%A ') ~ r.follow_up_at.day ~ r.follow_up_at.strftime(' %B') }}.</div>
+      {% elif r.stage == 'nurture' %}
+        <div class="done other">Cold lead: added to the nurture list. No email was drafted.</div>
+      {% elif r.stage == 'disqualified' %}
+        <div class="done other">Not a fit, so no email was drafted.</div>
+      {% elif r.stage == 'rejected' %}
+        <div class="done other">Not sent: {{ r.reject_reason }}.</div>
+      {% endif %}
+      {% if draft %}
+      <section class="card">
+        <h2>{{ draft.subject }}</h2>
+        <p class="quote" style="border: 0; padding: 0">{{ draft.body }}</p>
+      </section>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<script>
+  const body = document.getElementById('body'), out = document.getElementById('words');
+  if (body) {
+    const count = () => { const n = body.value.trim().split(/\s+/).filter(Boolean).length;
+      out.textContent = n + ' words'; out.className = n > {{ max_words }} ? 'over' : ''; };
+    body.addEventListener('input', count); count();
+  }
+</script>
+{% endblock %}
